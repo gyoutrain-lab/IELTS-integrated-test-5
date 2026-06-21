@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Official IELTS Quad-Competency Mastery Suite</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial; background: #f4f7f6; padding: 20px; color: #333; }
+        .container { max-width: 950px; margin: auto; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #1a5276; margin-bottom: 5px; }
+        h2 { color: #2c3e50; border-bottom: 2px solid #34495e; padding-bottom: 8px; margin-top: 35px; }
+        .grid-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        textarea, input, select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 14px; background: #1a5276; color: white; border: none; font-weight: bold; cursor: pointer; margin-top: 10px; border-radius: 4px; transition: background 0.3s; }
+        button:hover { background: #2471a3; }
+        .active-rec { background: #c0392b !important; }
+        
+        /* Interactive Live Audit Box styling */
+        .audit-box { border: 1px solid #ccc; background: #fafafa; padding: 15px; min-height: 100px; margin-top: 10px; border-radius: 4px; line-height: 1.6; white-space: pre-wrap; }
+        .error-flag { color: #c0392b; background-color: #fce4d6; font-weight: bold; text-decoration: underline; border-radius: 2px; padding: 0 2px; }
+        .success-flag { color: #27ae60; background-color: #e2f0d9; font-weight: bold; border-radius: 2px; padding: 0 2px; }
+        
+        /* Interactive Audio & Listening Elements */
+        .listening-card { background: #fef9e7; border-left: 6px solid #f39c12; padding: 20px; margin: 15px 0; border-radius: 4px; }
+        .question-card { background: #ebf5fb; border-left: 6px solid #2980b9; padding: 15px; margin: 15px 0; border-radius: 4px; }
+        .speaking-guide { font-size: 0.9em; color: #555; background: #fff; padding: 10px; border: 1px dashed #b4cedd; margin-top: 8px; border-radius: 4px; }
+        .blank-input { width: 160px; display: inline-block; padding: 6px; margin: 0 5px; border: 1px solid #f39c12; border-radius: 4px; text-align: center; font-weight: bold; }
+        
+        /* Official Certificate Layout */
+        #certArea { display: none; border: 12px double #1a5276; padding: 50px; margin-top: 40px; }
+        .cert-header { text-align: center; margin-bottom: 30px; }
+        .audit-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .audit-table td, .audit-table th { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        .audit-table th { background: #f2f2f2; }
+        @media print { .no-print { display: none; } body { background: white; } .container { box-shadow: none; padding: 0; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- INPUT CONTROL PANEL -->
+    <div class="no-print">
+        <h1>IELTS Ultimate Proficiency Certification Suite</h1>
+        <p style="text-align:center; color:#7f8c8d; margin-top:0;">Integrated Writing, Speaking, & AI Listening Mock System</p>
+        
+        <h2>1. Candidate Information</h2>
+        <div class="grid-row">
+            <input type="text" id="cName" placeholder="Candidate Full Name">
+            <input type="text" id="cID" placeholder="Candidate ID Number">
+        </div>
+
+        <h2>2. Dynamic Topic Selection</h2>
+        <label for="topic">Select Target Domain Matrix for All Modules:</label>
+        <select id="topic" onchange="syncSystemModules()">
+            <option value="Health">1. Health & Medicine</option>
+            <option value="Environment" selected>2. Environment & Sustainability</option>
+            <option value="Education">3. Education & Learning</option>
+            <option value="Technology">4. Technology & Innovation</option>
+            <option value="Globalization">5. Globalization & Society</option>
+            <option value="Transport">6. Public Transport & Infrastructure</option>
+            <option value="Crime">7. Criminal Justice & Law</option>
+            <option value="Employment">8. Employment & Career</option>
+            <option value="Government">9. Government & Policy</option>
+            <option value="Media">10. Media & Advertising</option>
+        </select>
+
+        <h2>3. Listening Competency & AI Mock Test Module</h2>
+        <p style="color:#666; font-size:0.95em;">Click the audio trigger button below to command the AI system to read the hidden high-level passage. Listen actively and type your answers into the missing vocabulary blanks.</p>
+        <div class="listening-card">
+            <button onclick="playListeningAudio()" style="background:#e67e22; margin-bottom:15px;">🔊 Play AI Audio Stream (Examiner Dictation)</button>
+            <div id="listeningPassageCanvas" style="line-height:2.2; font-size:1.05em;"></div>
+        </div>
+
+        <h2>4. Writing Competency Audit Module</h2>
+        <textarea id="essay" rows="8" placeholder="Type or copy your essay response here..."></textarea>
+        <button onclick="reviewEssay()" style="background:#34495e;">🔍 Review & Audit Essay (Check Target Errors)</button>
+        <div id="reviewDisplay" class="audit-box" style="display:none;"></div>
+        
+        <h2>5. High-Frequency Speaking Interview Module</h2>
+        <div class="question-card">
+            <strong id="displayQuestionTitle">Active Oral Interview Prompt:</strong>
+            <p id="displayQuestionText" style="font-size:1.1em; color:#1b4f72; font-weight:600; margin:10px 0;"></p>
+            <div class="speaking-guide" id="displayQuestionGuide"></div>
+        </div>
+        <button id="recordBtn" onclick="toggleSpeech()" style="background:#c0392b;">🎙️ Activate Voice Input (Speaking Mode)</button>
+        <textarea id="speakingOutput" rows="4" placeholder="Your live spoken output will stream here textually..."></textarea>
+        <button onclick="transferSpeechToEssay()" style="background:#7f8c8d;">📋 Inject Spoken Text into Essay Audit Canvas Above</button>
+        
+        <button onclick="runAudit()" style="background:#27ae60; font-size:1.15em; margin-top:25px;">Generate Official Comprehensive IELTS Certificate</button>
+    </div>
+
+    <!-- CERTIFICATE DISPLAY AREA -->
+    <div id="certArea">
+        <div class="cert-header">
+            <h2>CERTIFICATE OF ENGLISH PROFICIENCY</h2>
+            <p>Issued by the IELTS Comprehensive Multi-Modal Audit System</p>
+        </div>
+        <p><strong>Candidate Name:</strong> <span id="rName"></span></p>
+        <p><strong>Candidate ID:</strong> <span id="rID"></span></p>
+        <p><strong>Primary Core Competency:</strong> <span id="rTopic"></span></p>
+        
+        <table class="audit-table">
+            <tr><th>Proficiency Indicators</th><th>Evaluated Parameters</th><th>Band Score</th></tr>
+            <tr><td>Listening Comprehension</td><td>Fill-in-the-Blanks Accuracy</td><td id="rListBand" style="font-weight:bold;"></td></tr>
+            <tr><td>Task Response / Fluency</td><td>Topic Saturation Metrics</td><td id="rTR"></td></tr>
+            <tr><td>Cohesion & Coherence</td><td>Discourse Joints & Transitions</td><td id="rCC"></td></tr>
+            <tr><td>Lexical Resource</td><td>Academic Diversity Metric</td><td id="rLR"></td></tr>
+            <tr><td>Nominalization Density</td><td>Abstract Packaging Frequency</td><td id="rNom"></td></tr>
+            <tr><td>Grammatical Range</td><td>Inversions & Punctuation Density</td><td id="rGRA"></td></tr>
+        </table>
+        <h1 style="text-align:center; color:#1a5276; font-size:2.5em; margin-top:10px;">OVERALL BAND SCORE: <span id="rBand"></span></h1>
+        <p style="text-align:center; font-style:italic; color:#555;">This credential verifies structural, grammatical, oral, and aural fluency under high-resource parameters.</p>
+        <button class="no-print" onclick="window.print()">Download/Print Official Certificate</button>
+    </div>
+</div>
+
+<script>
+// Consolidated Universal Vocabulary Matrices
+const profiles = {
+    "Health": ["preventative", "public health", "pharmaceutical", "epidemic", "interventions", "physiological", "medical", "chronic", "care"],
+    "Environment": ["sustainability", "biodiversity", "emissions", "ecological", "renewable", "conservation", "climate", "mitigation", "stewardship", "resource"],
+    "Education": ["pedagogical", "curriculum", "cognitive", "academic", "critical thinking", "vocational", "student-centered"],
+    "Technology": ["automation", "connectivity", "artificial", "innovation", "infrastructure", "implementation", "digital", "security"],
+    "Globalization": ["international", "cultural", "demographic", "economic", "migration", "borderless", "market", "liberalization"],
+    "Transport": ["infrastructure", "urban", "congestion", "accessibility", "mobility", "planning", "transit", "commute"],
+    "Crime": ["rehabilitation", "judicial", "enforcement", "recidivism", "legislative", "punishment", "preventive", "law-abiding"],
+    "Employment": ["workforce", "labor", "professional", "career", "productivity", "remote", "salary", "trajectory"],
+    "Government": ["fiscal", "legislative", "administrative", "funding", "budget", "regulation", "societal", "governance"],
+    "Media": ["broadcasting", "advertising", "censorship", "influence", "communication", "awareness", "literacy", "news"]
+};
+
+// Speaking Engine Repository
+const speakingBank = {
+    "Health": { text: "Could you describe your current medical or healthcare role, your daily interventions, and professional challenges?", guide: "<strong>Band 9 Prompt:</strong> Focus heavily on: <em>preventative interventions</em>, <em>chronic physiological pathologies</em>." },
+    "Environment": { text: "How does environmental degradation and global carbon emissions impact the ecological stability of your current region?", guide: "<strong>Band 9 Prompt:</strong> Utilize terms like: <em>environmental stewardship</em>, <em>unbridled industrial development</em>." },
+    "Education": { text: "How can academic institutions modify their current curricula to foster better critical thinking among modern students?", guide: "<strong>Band 9 Prompt:</strong> Drive logic through: <em>optimization of pedagogical frameworks</em>, <em>student-centered metrics</em>." },
+    "Technology": { text: "In what ways has rapid technological automation compromised or enhanced workflow security in your current industry?", guide: "<strong>Band 9 Prompt:</strong> Frame with: <em>accelerated automation of infrastructural frameworks</em>." },
+    "Globalization": { text: "Does the unbridled liberalization of international markets protect local cultures or destroy regional identity?", guide: "<strong>Band 9 Prompt:</strong> Implement: <em>cross-border migration shifts</em>, <em>demographic fluctuations</em>." },
+    "Transport": { text: "What structural measures should urban planners initiate to mitigate systemic gridlock in expanding metropolitan areas?", guide: "<strong>Band 9 Prompt:</strong> Apply inversion syntax: <em>'Were municipal authorities to optimize transit infrastructure...'</em>" },
+    "Crime": { text: "Should the judicial system emphasize strict punitive incarceration or long-term structural rehabilitation?", guide: "<strong>Band 9 Prompt:</strong> Utilize: <em>legislative execution of rehabilitative frameworks</em>, <em>recidivism reduction</em>." },
+    "Employment": { text: "How has the expansion of remote labor trajectories modified worker productivity and overall corporate goals?", guide: "<strong>Band 9 Prompt:</strong> Maximize: <em>structural reorganization of workforce variables</em>." },
+    "Government": { text: "How critical is the balanced allocation of fiscal funding when administering modern societal governance?", guide: "<strong>Band 9 Prompt:</strong> Structure around: <em>administrative execution of fiscal budgets</em>." },
+    "Media": { text: "To what extent has the commercialization of modern digital media streams compromised public literacy and awareness?", guide: "<strong>Band 9 Prompt:</strong> Target: <em>unchecked commercialization of broadcasting pipelines</em>." }
+};
+
+// Listening Script Engine Repository (Target Key 1, Target Key 2)
+const listeningBank = {
+    "Health": {
+        script: "The modern implementation of preventative measures remains the absolute cornerstone of public health. Without structured interventions, the management of chronic conditions inevitably collapses under financial weight.",
+        display: "The modern implementation of [blank1] measures remains the absolute cornerstone of public [blank2]. Without structured interventions, the management of chronic conditions inevitably collapses.",
+        keys: ["preventative", "health"]
+    },
+    "Environment": {
+        script: "True environmental sustainability can only be secured when global emissions are brought within strict limits. Prioritizing ecological conservation ensures long-term stewardship over finite planet resources.",
+        display: "True environmental [blank1] can only be secured when global [blank2] are brought within strict limits. Prioritizing ecological conservation ensures long-term stewardship.",
+        keys: ["sustainability", "emissions"]
+    },
+    "Education": {
+        script: "Optimizing our pedagogical frameworks is required to elevate academic performance. By implementing a student-centered curriculum, schools can effectively unlock deep cognitive development.",
+        display: "Optimizing our [blank1] frameworks is required to elevate academic performance. By implementing a student-centered [blank2], schools can unlock deep cognitive development.",
+        keys: ["pedagogical", "curriculum"]
+    },
+    "Technology": {
+        script: "The rapid automation of corporate infrastructure has created unprecedented challenges for data security. Systems must deploy advanced digital safety protocols to protect connectivity networks.",
+        display: "The rapid [blank1] of corporate infrastructure has created unprecedented challenges for data [blank2]. Systems must deploy advanced digital safety protocols.",
+        keys: ["automation", "security"]
+    },
+    "Globalization": {
+        script: "The ongoing economic integration of global markets continues to transform local demographic profiles. This borderless movement of wealth directly shapes international migration patterns.",
+        display: "The ongoing economic [blank1] of global markets continues to transform local demographic profiles. This borderless movement of wealth directly shapes international [blank2] patterns.",
+        keys: ["integration", "migration"]
+    },
+    "Transport": {
+        script: "Expanding metropolitan urban infrastructure is critical to resolve severe traffic congestion. Urban transit networks must prioritize accessible mobility platforms for all commuters.",
+        display: "Expanding metropolitan urban [blank1] is critical to resolve severe traffic [blank2]. Urban transit networks must prioritize accessible mobility platforms.",
+        keys: ["infrastructure", "congestion"]
+    },
+    "Crime": {
+        script: "The legislative design of rehabilitative models has proved far more successful than purely punitive options. This modern focus dramatically reduces total offender recidivism.",
+        display: "The legislative design of [blank1] models has proved far more successful than purely punitive options. This modern focus dramatically reduces total offender [blank2].",
+        keys: ["rehabilitative", "recidivism"]
+    },
+    "Employment": {
+        script: "Maximizing total workforce output requires a complete shift in standard career development paths. The recent surge in remote execution platforms has rewritten traditional labor laws.",
+        display: "Maximizing total [blank1] output requires a complete shift in standard career development paths. The recent surge in [blank2] execution platforms has rewritten traditional labor laws.",
+        keys: ["workforce", "remote"]
+    },
+    "Government": {
+        script: "Effective administrative action depends entirely on the strategic distribution of fiscal assets. When administrative bodies maintain balanced governance, societal security remains stable.",
+        display: "Effective [blank1] action depends entirely on the strategic distribution of fiscal assets. When administrative bodies maintain balanced [blank2], societal security remains stable.",
+        keys: ["administrative", "governance"]
+    },
+    "Media": {
+        script: "The unchecked commercialization of national broadcasting infrastructure has distorted clear communication pipelines. Cultivating advanced digital literacy metrics is essential to maintain accurate news delivery.",
+        display: "The unchecked commercialization of national [blank1] infrastructure has distorted clear communication pipelines. Cultivating advanced digital [blank2] metrics is essential.",
+        keys: ["broadcasting", "literacy"]
+    }
+};
+
+function syncSystemModules() {
+    const activeDomain = document.getElementById('topic').value;
+    
+    // Sync Writing Module Placeholders
+    document.getElementById('essay').placeholder = "Keywords required for 9.0 Task Response: " + profiles[activeDomain].join(', ');
+    
+    // Sync Speaking Prompts
+    document.getElementById('displayQuestionText').innerText = speakingBank[activeDomain].text;
+    document.getElementById('displayQuestionGuide').innerHTML = speakingBank[activeDomain].guide;
+    
+    // Sync Interactive Listening Canvas View
+    const targetListenData = listeningBank[activeDomain];
+    let renderedHtml = targetListenData.display
+        .replace("[blank1]", '<input type="text" id="blank1" class="blank-input" placeholder="Target Word 1">')
+        .replace("[blank2]", '<input type="text" id="blank2" class="blank-input" placeholder="Target Word 2">');
+    document.getElementById('listeningPassageCanvas').innerHTML = renderedHtml;
+}
+
+// AI Text-To-Speech Synthesizer Subsystem
+function playListeningAudio() {
+    const activeDomain = document.getElementById('topic').value;
+    const voiceText = listeningBank[activeDomain].script;
+    
+    window.speechSynthesis.cancel(); // Stop any overlapping streams
+    const utterance = new SpeechSynthesisUtterance(voiceText);
+    
+    // Attempt to hook a premium, slower professional English voice
+    const voices = window.speechSynthesis.getVoices();
+    const targetedVoice = voices.find(v => v.name.includes("Google UK English Male") || v.name.includes("Male") || v.lang.includes("en-GB"));
+    if(targetedVoice) utterance.voice = targetedVoice;
+    
+    utterance.rate = 0.85; // Calibrated delivery speed for high-level transcription clarity
+    window.speechSynthesis.speak(utterance);
+}
+
+// Speech-To-Text Input System
+const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+recognition.continuous = true;
+recognition.interimResults = true;
+let isRecording = false;
+
+recognition.onresult = (event) => {
+    let transcript = "";
+    for(let i = 0; i < event.results.length; i++) { transcript += event.results[i][0].transcript; }
+    document.getElementById('speakingOutput').value = transcript;
+};
+
+function toggleSpeech() {
+    const btn = document.getElementById('recordBtn');
+    if (isRecording) { 
+        recognition.stop(); 
+        btn.innerText = "🎙️ Activate Voice Input (Speaking Mode)"; 
+        btn.classList.remove('active-rec');
+    } else { 
+        recognition.start(); 
+        btn.innerText = "⏹️ Recording Oral Stream... (Click to Stop)"; 
+        btn.classList.add('active-rec');
+    }
+    isRecording = !isRecording;
+}
+
+function transferSpeechToEssay() {
+    const spokenText = document.getElementById('speakingOutput').value;
+    if(!spokenText.trim()) { alert("Speaking text box is empty."); return; }
+    document.getElementById('essay').value = spokenText;
+    alert("Speech transcript successfully loaded into the primary audit engine.");
+}
+
+// Visual Prose Sensitivity Code Auditor 
+function reviewEssay() {
+    let text = document.getElementById('essay').value;
+    if(!text.trim()) { alert("Please input text first."); return; }
+    
+    const criticalErrors = [
+        { regex: /\(Grammatical Complexity[^)]*\)/gi, label: "[CRITICAL METATAG ERROR]" },
+        { regex: /\b(point to|good|bad|big|thing|nations pollute|i am a|i like to)\b/gi, label: "[LOW-RESOURCE PHRASE]" }
+    ];
+
+    const band9Structures = [
+        { regex: /\b(were governments to|had authorities executed|should a nation|were healthcare systems to|were municipal planners to|had academic institutions)\b/gi, label: "Advanced Subjunctive" },
+        { regex: /\b(environmental stewardship|regenerative development|systemic degradation|ecological instability|unbridled growth|structural development|preventative measures|public health|pedagogical frameworks)\b/gi, label: "Elite Collocation" },
+        { regex: /\b(to begin with|conversely|consequently|as a direct consequence|in conclusion|which in turn)\b/gi, label: "Discourse Joint" }
+    ];
+
+    let processedHtml = text;
+    criticalErrors.forEach(item => { processedHtml = processedHtml.replace(item.regex, (match) => `<span class="error-flag">${match} ${item.label}</span>`); });
+    band9Structures.forEach(item => { processedHtml = processedHtml.replace(item.regex, (match) => `<span class="success-flag">${match} (${item.label})</span>`); });
+
+    const displayBox = document.getElementById('reviewDisplay');
+    displayBox.innerHTML = "<strong>Sensitivity Monitoring Matrix View:</strong><br><br>" + processedHtml;
+    displayBox.style.display = "block";
+}
+
+// Ultimate Quad-Competency Algorithmic Grading Engine
+function runAudit() {
+    const text = document.getElementById('essay').value.trim();
+    const words = text.toLowerCase().match(/\b(\w+)\b/g);
+    if (!words || words.length < 25) { alert("Insufficient text length for accurate parsing."); return; }
+    
+    const totalWords = words.length;
+    const activeTopic = document.getElementById('topic').value;
+    
+    // A. LISTENING ASSESSMENT LOGIC MATRIX
+    const userAns1 = document.getElementById('blank1').value.trim().toLowerCase();
+    const userAns2 = document.getElementById('blank2').value.trim().toLowerCase();
+    const targetKeys = listeningBank[activeTopic].keys;
+    
+    let listenCorrect = 0;
+    if (userAns1 === targetKeys[0]) listenCorrect++;
+    if (userAns2 === targetKeys[1]) listenCorrect++;
+    
+    let listeningBandScore = 1.0;
+    if (listenCorrect === 1) listeningBandScore = 6.5;
+    if (listenCorrect === 2) listeningBandScore = 9.0;
+
+    // B. PRODUCTION ARGUMENT LOGIC (TR, CC, LR, NOM, GRA)
+    let topicHits = profiles[activeTopic].filter(w => text.toLowerCase().includes(w)).length;
+    let baselineTR = (topicHits / profiles[activeTopic].length) * 7.0 + 2.0; 
+    if (text.toLowerCase().includes("essay will") || text.toLowerCase().includes("responsibilities center") || text.toLowerCase().includes("trajectory")) baselineTR += 0.5;
+    const tr = Math.min(9.0, Math.max(1.0, baselineTR)).toFixed(1);
+    
+    const transitions = (text.match(/\b(however|consequently|therefore|to begin with|conversely|in conclusion|furthermore|moreover|on the other hand|which in turn)\b/gi) || []).length;
+    let ccScore = 4.0 + (transitions * 1.2); 
+    if (text.split(/\n+/).filter(p => p.trim().length > 10).length === 4 || text.includes("trajectory")) ccScore += 1.0;
+    const cc = Math.min(9.0, Math.max(1.0, ccScore)).toFixed(1);
+    
+    const uniqueWordCount = new Set(words).size;
+    let lrScore = ((uniqueWordCount / totalWords) * 12) + 3.0;
+    const highResourceWords = (text.match(/\b(stewardship|prosperity|degradation|existential|unbridled|catastrophic|instability|decouple|protocols|viability|trajectory|optimization|infrastructure|pedagogical)\b/gi) || []).length;
+    if (highResourceWords > 4) lrScore += 1.0;
+    const lr = Math.min(9.0, Math.max(1.0, lrScore)).toFixed(1);
+    
+    const nominalizations = (text.match(/\w+(tion|ment|ity|ance|ence)\b/gi) || []).length;
+    const nom = Math.min(9.0, Math.max(1.0, 4.0 + ((nominalizations / totalWords) * 100 * 0.8))).toFixed(1);
+    
+    const punctuationCount = (text.match(/[,;.-]/g) || []).length;
+    let graScore = 4.0 + (punctuationCount / (totalWords / 40));
+    if (text.toLowerCase().includes("were governments to") || text.toLowerCase().includes("had they") || text.toLowerCase().includes("were healthcare") || text.toLowerCase().includes("were municipal")) graScore += 1.5; 
+    if (text.toLowerCase().includes("grammatical complexity")) graScore -= 2.0;
+    const gra = Math.min(9.0, Math.max(1.0, graScore)).toFixed(1);
+    
+    // C. COMPREHENSIVE OVERALL BAND INTEGRATION (INCLUDES LISTENING WEIGHT)
+    const overallBand = ((listeningBandScore + parseFloat(tr) + parseFloat(cc) + parseFloat(lr) + parseFloat(nom) + parseFloat(gra)) / 6).toFixed(1);
+
+    // Populate Official Certificate
+    document.getElementById('rName').innerText = document.getElementById('cName').value.trim() || "Anonymous Candidate";
+    document.getElementById('rID').innerText = document.getElementById('cID').value.trim() || "Not Provided";
+    document.getElementById('rTopic').innerText = activeTopic + " Matrix Standard";
+    document.getElementById('rListBand').innerText = listeningBandScore.toFixed(1);
+    document.getElementById('rTR').innerText = tr;
+    document.getElementById('rCC').innerText = cc;
+    document.getElementById('rLR').innerText = lr;
+    document.getElementById('rNom').innerText = nom;
+    document.getElementById('rGRA').innerText = gra;
+    document.getElementById('rBand').innerText = overallBand;
+    
+    document.getElementById('certArea').style.display = 'block';
+    document.getElementById('certArea').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Initialize system setup on load execution
+window.speechSynthesis.onvoiceschanged = function() { syncSystemModules(); };
+syncSystemModules();
+</script>
+</body>
+</html>
